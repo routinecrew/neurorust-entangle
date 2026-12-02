@@ -3,11 +3,14 @@
   <img src="https://img.shields.io/badge/zero--copy-IPC-blue?style=flat-square" alt="Zero-Copy IPC" />
   <img src="https://img.shields.io/badge/lock--free-Loom%20verified-green?style=flat-square" alt="Loom Verified" />
   <img src="https://img.shields.io/badge/unsafe-%3C%20200-red?style=flat-square" alt="Unsafe < 200" />
-  <img src="https://img.shields.io/badge/license-MIT%2FApache--2.0-purple?style=flat-square" alt="License" />
+  <img src="https://img.shields.io/badge/License-FSL--1.1--ALv2-orange?style=flat-square" alt="License" />
 </p>
 
-# entangle
+# NeuroRust Entangle
 
+> Part of the **NeuroRust** family by RoutineCrew — [neurorust-gate](https://github.com/routinecrew/neurorust-gate) · [neurorust-guardian](https://github.com/routinecrew/neurorust-guardian) · [neurorust-entangle](https://github.com/routinecrew/neurorust-entangle) · [neurorust-rox](https://github.com/routinecrew/neurorust-rox) · [neurorust-mtrx](https://github.com/routinecrew/neurorust-mtrx)
+
+`entangle` —
 **Zero-copy inter-process communication for Rust.**
 
 entangle delivers shared-memory IPC with **zero serialization, zero allocation, and zero copying** at the application level. Inspired by [iceoryx2](https://github.com/eclipse-iceoryx/iceoryx2), redesigned from scratch as **pure Rust** — achieving the same functionality in 10x less code with formally verified lock-free concurrency.
@@ -336,12 +339,13 @@ cargo test --workspace
 
 ## License
 
-Licensed under either of:
+[Functional Source License 1.1, Apache 2.0 Future License (FSL-1.1-ALv2)](LICENSE.md)
 
-- Apache License, Version 2.0 ([LICENSE-APACHE](LICENSE-APACHE) or <http://www.apache.org/licenses/LICENSE-2.0>)
-- MIT License ([LICENSE-MIT](LICENSE-MIT) or <http://opensource.org/licenses/MIT>)
-
-at your option.
+- You may use, copy, modify and redistribute this software for any purpose **other than a Competing Use** — internal use, non-commercial education and research, and professional services to licensees are all permitted.
+- A **Competing Use** is making the software available to others in a commercial product or service that substitutes for it or offers substantially similar functionality.
+- Each version automatically becomes available under the Apache License 2.0 two years after it is released.
+- Code published before this license change remains under the license it was published with.
+- For commercial licensing, contact RoutineCrew.
 
 ---
 

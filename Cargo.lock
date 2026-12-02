@@ -225,28 +225,10 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "48c757948c5ede0e46177b7add2e67155f70e33c07fea8284df6576da70b3719"
 
 [[package]]
-name = "entangle"
-version = "0.1.0"
-dependencies = [
- "criterion",
- "entangle-derive",
- "entangle-lockfree",
- "entangle-platform",
- "entangle-transport",
- "libc",
- "proptest",
- "ron",
- "serde",
- "thiserror",
- "tracing",
- "tracing-subscriber",
-]
-
-[[package]]
 name = "entangle-derive"
 version = "0.1.0"
 dependencies = [
- "entangle",
+ "neurorust-entangle",
  "proc-macro2",
  "quote",
  "syn",
@@ -519,6 +501,24 @@ name = "memchr"
 version = "2.8.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f8ca58f447f06ed17d5fc4043ce1b10dd205e060fb3ce5b979b8ed8e59ff3f79"
+
+[[package]]
+name = "neurorust-entangle"
+version = "0.1.0"
+dependencies = [
+ "criterion",
+ "entangle-derive",
+ "entangle-lockfree",
+ "entangle-platform",
+ "entangle-transport",
+ "libc",
+ "proptest",
+ "ron",
+ "serde",
+ "thiserror",
+ "tracing",
+ "tracing-subscriber",
+]
 
 [[package]]
 name = "nix"

@@ -17,4 +17,4 @@ syn = { workspace = true }
 
 [dev-dependencies]
 trybuild = "1.0"
-entangle = { path = "../entangle" }
+entangle = { path = "../entangle", package = "neurorust-entangle" }

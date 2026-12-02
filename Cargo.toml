@@ -11,9 +11,9 @@ resolver = "2"
 [workspace.package]
 version = "0.1.0"
 edition = "2021"
-license = "MIT OR Apache-2.0"
-repository = "https://github.com/kangsan/entangle"
-homepage = "https://github.com/kangsan/entangle"
+license = "FSL-1.1-ALv2"
+repository = "https://github.com/routinecrew/neurorust-entangle"
+homepage = "https://github.com/routinecrew/neurorust-entangle"
 keywords = ["ipc", "zero-copy", "shared-memory", "lock-free", "inter-process"]
 categories = ["concurrency", "os::unix-apis"]
 
