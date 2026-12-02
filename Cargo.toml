@@ -48,7 +48,7 @@ quote = "1.0"
 syn = { version = "2.0", features = ["full"] }
 
 # 워크스페이스 내부 크레이트
-entangle-platform = { path = "crates/entangle-platform" }
-entangle-lockfree = { path = "crates/entangle-lockfree" }
-entangle-transport = { path = "crates/entangle-transport" }
-entangle-derive = { path = "crates/entangle-derive" }
+entangle-platform = { path = "crates/entangle-platform", version = "0.1.0", package = "neurorust-entangle-platform" }
+entangle-lockfree = { path = "crates/entangle-lockfree", version = "0.1.0", package = "neurorust-entangle-lockfree" }
+entangle-transport = { path = "crates/entangle-transport", version = "0.1.0", package = "neurorust-entangle-transport" }
+entangle-derive = { path = "crates/entangle-derive", version = "0.1.0", package = "neurorust-entangle-derive" }

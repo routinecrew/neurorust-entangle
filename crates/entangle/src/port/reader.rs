@@ -87,10 +87,17 @@ impl<T: ZeroCopySafe> Reader<T> {
             // Safety: the writer has written valid T data at this offset.
             // We copy it (T: Copy) to avoid holding a reference across
             // the sequence recheck.
-            let value = unsafe { *self.segment.resolve_ref::<T>(self.data_offset) };
+            // Volatile read so the compiler cannot split, cache or reorder it.
+            let value = unsafe {
+                std::ptr::read_volatile(self.segment.resolve_ref::<T>(self.data_offset) as *const T)
+            };
 
-            // Ordering: Acquire to pair with the writer's Release after write.
-            let s2 = self.sequence.load(Ordering::Acquire);
+            // Ordering: the Acquire fence keeps the data read above from being
+            // reordered after the second sequence load (a plain Acquire load
+            // only orders operations that come after it). Without it, weakly
+            // ordered CPUs (e.g. ARM / Apple Silicon) can return torn values.
+            std::sync::atomic::fence(Ordering::Acquire);
+            let s2 = self.sequence.load(Ordering::Relaxed);
             if s1 == s2 {
                 // Sequence didn't change — we read a consistent value.
                 return Ok(Some(value));

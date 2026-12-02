@@ -225,48 +225,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "48c757948c5ede0e46177b7add2e67155f70e33c07fea8284df6576da70b3719"
 
 [[package]]
-name = "entangle-derive"
-version = "0.1.0"
-dependencies = [
- "neurorust-entangle",
- "proc-macro2",
- "quote",
- "syn",
- "trybuild",
-]
-
-[[package]]
-name = "entangle-lockfree"
-version = "0.1.0"
-dependencies = [
- "loom",
- "proptest",
- "tracing",
-]
-
-[[package]]
-name = "entangle-platform"
-version = "0.1.0"
-dependencies = [
- "libc",
- "nix",
- "proptest",
- "thiserror",
- "tracing",
-]
-
-[[package]]
-name = "entangle-transport"
-version = "0.1.0"
-dependencies = [
- "entangle-lockfree",
- "entangle-platform",
- "proptest",
- "thiserror",
- "tracing",
-]
-
-[[package]]
 name = "equivalent"
 version = "1.0.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -507,17 +465,59 @@ name = "neurorust-entangle"
 version = "0.1.0"
 dependencies = [
  "criterion",
- "entangle-derive",
- "entangle-lockfree",
- "entangle-platform",
- "entangle-transport",
  "libc",
+ "neurorust-entangle-derive",
+ "neurorust-entangle-lockfree",
+ "neurorust-entangle-platform",
+ "neurorust-entangle-transport",
  "proptest",
  "ron",
  "serde",
  "thiserror",
  "tracing",
  "tracing-subscriber",
+]
+
+[[package]]
+name = "neurorust-entangle-derive"
+version = "0.1.0"
+dependencies = [
+ "neurorust-entangle",
+ "proc-macro2",
+ "quote",
+ "syn",
+ "trybuild",
+]
+
+[[package]]
+name = "neurorust-entangle-lockfree"
+version = "0.1.0"
+dependencies = [
+ "loom",
+ "proptest",
+ "tracing",
+]
+
+[[package]]
+name = "neurorust-entangle-platform"
+version = "0.1.0"
+dependencies = [
+ "libc",
+ "nix",
+ "proptest",
+ "thiserror",
+ "tracing",
+]
+
+[[package]]
+name = "neurorust-entangle-transport"
+version = "0.1.0"
+dependencies = [
+ "neurorust-entangle-lockfree",
+ "neurorust-entangle-platform",
+ "proptest",
+ "thiserror",
+ "tracing",
 ]
 
 [[package]]

@@ -1,5 +1,5 @@
 [package]
-name = "entangle-derive"
+name = "neurorust-entangle-derive"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -8,6 +8,7 @@ homepage.workspace = true
 description = "Derive macros for entangle zero-copy IPC (ZeroCopySafe)"
 
 [lib]
+name = "entangle_derive"
 proc-macro = true
 
 [dependencies]

@@ -109,15 +109,17 @@ impl<T: ZeroCopySafe> Writer<T> {
         let seq = self.sequence.load(Ordering::Relaxed);
 
         // Begin write phase (sequence becomes odd).
-        // Ordering: Release so readers see the sequence update before
-        // any partial data writes.
-        self.sequence.store(seq.wrapping_add(1), Ordering::Release);
+        self.sequence.store(seq.wrapping_add(1), Ordering::Relaxed);
+        // Ordering: the Release fence makes the odd sequence visible before
+        // any of the data writes below (a Release store alone only orders
+        // the operations *before* it).
+        std::sync::atomic::fence(Ordering::Release);
 
         // Write the value to shared memory.
         // Safety: we are the sole writer, data_offset was allocated from this segment.
         unsafe {
             let ptr = self.segment.resolve_mut::<T>(self.data_offset);
-            std::ptr::write(ptr, *value);
+            std::ptr::write_volatile(ptr, *value);
         }
 
         // End write phase (sequence becomes even).

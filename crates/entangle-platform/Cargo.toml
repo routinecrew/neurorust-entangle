@@ -1,5 +1,5 @@
 [package]
-name = "entangle-platform"
+name = "neurorust-entangle-platform"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -8,6 +8,9 @@ homepage.workspace = true
 keywords.workspace = true
 categories.workspace = true
 description = "Platform abstraction layer for entangle zero-copy IPC"
+
+[lib]
+name = "entangle_platform"
 
 [dependencies]
 nix = { workspace = true }

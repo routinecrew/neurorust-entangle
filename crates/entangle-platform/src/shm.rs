@@ -14,10 +14,20 @@ use crate::error::PlatformError;
 /// and unlinks the shared memory segment if this instance is the owner.
 pub struct SharedMemory {
     ptr: NonNull<u8>,
+    /// Logical size requested by the creator (what `size()` reports).
     size: usize,
+    /// Actual mapped length. May be larger than `size` because the OS rounds
+    /// shared memory objects up to the page size (16 KiB on Apple Silicon).
+    map_len: usize,
     name: String,
     is_owner: bool,
 }
+
+/// Trailer stored in the last bytes of the mapping: `[MAGIC u64][size u64]`.
+/// Lets `open()` recover the creator's requested size even when the OS
+/// reports a page-rounded object size.
+const TRAILER_LEN: usize = 16;
+const TRAILER_MAGIC: u64 = u64::from_le_bytes(*b"ENTGSHM1");
 
 // Safety: SharedMemory is designed for cross-process sharing.
 // Internal access is synchronized by lock-free data structures at higher layers.
@@ -42,22 +52,41 @@ impl SharedMemory {
             reason: e.to_string(),
         })?;
 
-        ftruncate(&fd, size as i64).map_err(|e| PlatformError::SharedMemoryCreate {
+        let requested = size
+            .checked_add(TRAILER_LEN)
+            .ok_or_else(|| PlatformError::SharedMemoryCreate {
+                name: shm_name.clone(),
+                reason: "size overflow".into(),
+            })?;
+
+        ftruncate(&fd, requested as i64).map_err(|e| PlatformError::SharedMemoryCreate {
             name: shm_name.clone(),
             reason: format!("ftruncate: {e}"),
         })?;
 
-        let ptr = Self::do_mmap(&fd, size, &shm_name)?;
+        // The OS may round the object up to the page size; map what it reports.
+        let stat = fstat(fd.as_raw_fd()).map_err(|e| PlatformError::SharedMemoryCreate {
+            name: shm_name.clone(),
+            reason: format!("fstat: {e}"),
+        })?;
+        let map_len = (stat.st_size as usize).max(requested);
 
-        // Zero-initialize the memory
-        // Safety: ptr is valid for `size` bytes, just allocated via mmap
+        let ptr = Self::do_mmap(&fd, map_len, &shm_name)?;
+
+        // Zero-initialize the memory and write the size trailer.
+        // Safety: ptr is valid for `map_len` bytes, just allocated via mmap,
+        // and map_len >= size + TRAILER_LEN.
         unsafe {
-            std::ptr::write_bytes(ptr.as_ptr(), 0, size);
+            std::ptr::write_bytes(ptr.as_ptr(), 0, map_len);
+            let t = ptr.as_ptr().add(map_len - TRAILER_LEN);
+            std::ptr::write_unaligned(t as *mut u64, TRAILER_MAGIC);
+            std::ptr::write_unaligned(t.add(8) as *mut u64, size as u64);
         }
 
         Ok(Self {
             ptr,
             size,
+            map_len,
             name: shm_name,
             is_owner: true,
         })
@@ -79,13 +108,34 @@ impl SharedMemory {
             name: shm_name.clone(),
             reason: format!("fstat: {e}"),
         })?;
-        let size = stat.st_size as usize;
+        let map_len = stat.st_size as usize;
 
-        let ptr = Self::do_mmap(&fd, size, &shm_name)?;
+        let ptr = Self::do_mmap(&fd, map_len, &shm_name)?;
+
+        // Recover the creator's size from the trailer; fall back to the whole
+        // mapping for segments without one (e.g. created by other tools).
+        let size = if map_len >= TRAILER_LEN {
+            // Safety: map_len >= TRAILER_LEN, the region is mapped and readable.
+            let (magic, stored) = unsafe {
+                let t = ptr.as_ptr().add(map_len - TRAILER_LEN);
+                (
+                    std::ptr::read_unaligned(t as *const u64),
+                    std::ptr::read_unaligned(t.add(8) as *const u64) as usize,
+                )
+            };
+            if magic == TRAILER_MAGIC && stored <= map_len - TRAILER_LEN {
+                stored
+            } else {
+                map_len
+            }
+        } else {
+            map_len
+        };
 
         Ok(Self {
             ptr,
             size,
+            map_len,
             name: shm_name,
             is_owner: false,
         })
@@ -227,11 +277,11 @@ impl SharedMemory {
 
 impl Drop for SharedMemory {
     fn drop(&mut self) {
-        // Safety: ptr and size were obtained from a successful mmap call
+        // Safety: ptr and map_len were obtained from a successful mmap call
         let result = unsafe {
             munmap(
                 NonNull::new(self.ptr.as_ptr() as *mut libc::c_void).unwrap(),
-                self.size,
+                self.map_len,
             )
         };
         if let Err(e) = result {
@@ -276,6 +326,17 @@ mod tests {
 
         drop(shm2);
         drop(shm);
+    }
+
+    #[test]
+    fn open_reports_requested_size_for_unaligned_size() {
+        let name = unique_name("odd_size");
+        let size = 1000;
+
+        let shm = SharedMemory::create(&name, size).unwrap();
+        let shm2 = SharedMemory::open(&name).unwrap();
+        assert_eq!(shm.size(), size);
+        assert_eq!(shm2.size(), size);
     }
 
     #[test]
